@@ -1,0 +1,97 @@
+name: RatelimitWidget
+options:
+  bundleIdPrefix: com.seanmullens
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "15.4"
+  developmentTeam: WK4Z5XA447
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+
+targets:
+  Shared:
+    type: framework
+    platform: macOS
+    sources:
+      - Sources/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.seanmullens.ratelimitwidget.shared
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: YES
+
+  RatelimitWidget:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/RatelimitWidget
+    dependencies:
+      - target: Shared
+      - target: RatelimitWidgetExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.seanmullens.ratelimitwidget
+        INFOPLIST_FILE: Resources/RatelimitWidget-Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        GENERATE_INFOPLIST_FILE: NO
+        OTHER_LDFLAGS: $(inherited) -framework WidgetKit
+    info:
+      path: Resources/RatelimitWidget-Info.plist
+    entitlements:
+      path: Entitlements/RatelimitWidget.entitlements
+
+
+  RatelimitWidgetExtension:
+    type: app-extension
+    platform: macOS
+    productName: RatelimitWidgetExtension
+    sources:
+      - Sources/RatelimitWidgetExtension
+    dependencies:
+      - target: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.seanmullens.ratelimitwidget.extension
+        INFOPLIST_FILE: Resources/RatelimitWidgetExtension-Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    info:
+      path: Resources/RatelimitWidgetExtension-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Entitlements/RatelimitWidgetExtension.entitlements
+    postCompileScripts:
+      - name: "Fix Extension Signing"
+        script: |
+          EXT="${CODESIGNING_FOLDER_PATH}"
+          CERT="${EXPANDED_CODE_SIGN_IDENTITY_NAME}"
+          if [ -n "$CERT" ]; then
+            /usr/bin/codesign --force --sign "${CERT}" \
+              --entitlements "${SRCROOT}/Entitlements/Extension.entitlements" \
+              --timestamp=none --generate-entitlement-der "${EXT}"
+          fi
+        basedOnDependencyAnalysis: NO
+
+schemes:
+  RatelimitWidget:
+    build:
+      targets:
+        Shared: all
+        RatelimitWidget: all
+        RatelimitWidgetExtension: all
+    run:
+      config: Debug
+      executable: RatelimitWidget
+  RatelimitWidgetExtension:
+    build:
+      targets:
+        Shared: all
+        RatelimitWidgetExtension: all
+    run:
+      config: Release

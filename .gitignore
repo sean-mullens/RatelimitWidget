@@ -1,0 +1,25 @@
+# Build artifacts
+.build/
+DerivedData/
+*.xcworkspace
+*.xcodeproj
+
+# Packaged products
+*.app
+*.appex
+*.ipa
+*.zip
+*.dmg
+*.dSYM
+*.dSYM.zip
+
+# macOS
+.DS_Store
+
+# Xcode user data
+.swiftpm/xcode/xcuserdata/
+*.xcuserdatad/
+*.xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.moved-aside
