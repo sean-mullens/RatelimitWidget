@@ -7,7 +7,7 @@ private let log = Logger(subsystem: "com.seanmullens.ratelimitwidget", category:
 
 @main
 struct RateLimitWidget: Widget {
-    let kind: String = "com.seanmullens.ratelimitwidget"
+    let kind = RateLimitWidgetConstants.kind
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
@@ -36,13 +36,10 @@ struct Provider: TimelineProvider {
         log.notice("Widget: getTimeline() called")
         let entry = loadData()
         let now = Date()
-        var entries: [RateLimitEntry] = []
-        for i in 0..<12 {
-            let date = now.addingTimeInterval(TimeInterval(i * 10))
-            entries.append(RateLimitEntry(date: date, usage: entry.usage, isPlaceholder: false))
-        }
-        let timeline = Timeline<RateLimitEntry>(entries: entries, policy: .atEnd)
-        log.notice("Widget: returning timeline with \(entries.count) entries, policy=.atEnd")
+        let timelineEntry = RateLimitEntry(date: now, usage: entry.usage, isPlaceholder: false)
+        let refreshDate = now.addingTimeInterval(RateLimitWidgetConstants.refreshInterval)
+        let timeline = Timeline<RateLimitEntry>(entries: [timelineEntry], policy: .after(refreshDate))
+        log.notice("Widget: returning timeline with 1 entry, policy=.after(\(refreshDate))")
         completion(timeline)
     }
 

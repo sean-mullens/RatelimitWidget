@@ -116,7 +116,7 @@ final class UsageRefreshScheduler {
         log.notice("saveUsage() returned")
 
         log.notice("Calling reloadWidget()...")
-        reloadWidget()
+        await reloadWidget()
         log.notice("reloadWidget() returned")
 
         if claudeFailed || codexFailed {
@@ -146,17 +146,19 @@ final class UsageRefreshScheduler {
         }
     }
 
-    private func reloadWidget() {
+    private func reloadWidget() async {
         let now = Date()
         let sinceLast = now.timeIntervalSince(self.lastReloadTime)
         guard sinceLast >= reloadThrottleInterval else {
-            log.notice("reloadAllTimelines() throttled — last reload was \(Int(sinceLast))s ago")
+            log.notice("reloadTimelines(ofKind:) throttled — last reload was \(Int(sinceLast))s ago")
             return
         }
         self.lastReloadTime = now
-        log.notice("Calling WidgetCenter.shared.reloadAllTimelines()")
-        WidgetCenter.shared.reloadAllTimelines()
-        log.notice("WidgetCenter.shared.reloadAllTimelines() completed")
+        log.notice("Calling WidgetCenter.shared.reloadTimelines(ofKind: \(RateLimitWidgetConstants.kind, privacy: .public))")
+        await MainActor.run {
+            WidgetCenter.shared.reloadTimelines(ofKind: RateLimitWidgetConstants.kind)
+        }
+        log.notice("WidgetCenter.shared.reloadTimelines(ofKind:) completed")
     }
 
     private func applyBackoff() {

@@ -163,8 +163,17 @@ private struct CodexAuth {
         let oauthKey = ["oauth", "Token"].joined()
         let accessKey = ["access", "Token"].joined()
         let topLevelToken = json["token"] as? String
+        let topLevelAPIKey = json["OPENAI_API_KEY"] as? String
         let oauthCredential = json[oauthKey] as? String
-        let nestedCredential = (json["tokens"] as? [String: Any])?[accessKey] as? String
-        self.bestToken = oauthCredential ?? topLevelToken ?? nestedCredential
+        let tokens = json["tokens"] as? [String: Any]
+        let nestedCredential = tokens?[accessKey] as? String
+        let nestedSnakeCaseCredential = tokens?["access_token"] as? String
+        let nestedIDToken = tokens?["id_token"] as? String
+        self.bestToken = oauthCredential
+            ?? topLevelToken
+            ?? nestedCredential
+            ?? nestedSnakeCaseCredential
+            ?? nestedIDToken
+            ?? topLevelAPIKey
     }
 }
